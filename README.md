@@ -6,6 +6,8 @@ React component that conceals text behind animated particles and reveals it like
 
 [Live demo](https://fulcanellee.github.io/text-spoiler)
 
+![TextSpoiler preview](https://raw.githubusercontent.com/fulcanellee/text-spoiler/master/preview.gif)
+
 ## Install
 
 ```bash

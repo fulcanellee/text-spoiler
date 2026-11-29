@@ -4,7 +4,6 @@ import {
     ASSEMBLE_SPEED,
     LINE_HEIGHT_FALLBACK_RATIO,
     MAX_DEVICE_PIXEL_RATIO,
-    MIN_STAGE_HEIGHT,
     RESIZE_DEBOUNCE_MS,
     RESIZE_TOLERANCE,
     REVEAL_SETTLED_RATIO,
@@ -124,19 +123,24 @@ export const createSpoilerEngine = (
             return stopLoop;
         };
 
-        const onFrame = (): boolean => {
+        const onFrame = (frameScale: number): boolean => {
             let settledCount = 0;
             const assembling = machine.getState() === "assembling";
 
             for (const p of particles) {
                 if (assembling) {
                     if (
-                        seekTarget(p, ASSEMBLE_SPEED, machine.isRevealStarted())
+                        seekTarget(
+                            p,
+                            ASSEMBLE_SPEED,
+                            machine.isRevealStarted(),
+                            frameScale,
+                        )
                     ) {
                         settledCount++;
                     }
                 } else {
-                    driftParticle(p, W, H);
+                    driftParticle(p, W, H, frameScale);
                 }
             }
 
@@ -177,7 +181,7 @@ export const createSpoilerEngine = (
         const setup = (): void => {
             const rect = stage.getBoundingClientRect();
             W = rect.width;
-            H = Math.max(rect.height, MIN_STAGE_HEIGHT);
+            H = Math.max(rect.height, 1);
 
             canvas.width = Math.round(W * dpr);
             canvas.height = Math.round(H * dpr);
@@ -221,7 +225,7 @@ export const createSpoilerEngine = (
                 }
                 const rect = stage.getBoundingClientRect();
                 const w = rect.width;
-                const h = Math.max(rect.height, MIN_STAGE_HEIGHT);
+                const h = Math.max(rect.height, 1);
                 if (
                     Math.abs(w - W) > RESIZE_TOLERANCE ||
                     Math.abs(h - H) > RESIZE_TOLERANCE

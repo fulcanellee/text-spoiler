@@ -41,10 +41,11 @@ export const driftParticle = (
     p: Particle,
     width: number,
     height: number,
+    frameScale: number,
 ): void => {
-    p.angle += (Math.random() - 0.5) * DRIFT_ANGLE_JITTER;
-    p.x += Math.cos(p.angle) * p.speed;
-    p.y += Math.sin(p.angle) * p.speed;
+    p.angle += (Math.random() - 0.5) * DRIFT_ANGLE_JITTER * Math.sqrt(frameScale);
+    p.x += Math.cos(p.angle) * p.speed * frameScale;
+    p.y += Math.sin(p.angle) * p.speed * frameScale;
 
     if (p.x < 0) {
         p.x = 0;
@@ -67,17 +68,18 @@ export const seekTarget = (
     p: Particle,
     speed: number,
     fading: boolean,
+    frameScale: number,
 ): boolean => {
     const dx = p.tx - p.x;
     const dy = p.ty - p.y;
     const dist = Math.hypot(dx, dy);
-    const step = speed * p.pace;
+    const step = speed * p.pace * frameScale;
 
     if (dist <= step) {
         p.x = p.tx;
         p.y = p.ty;
         if (fading) {
-            p.a *= FADE_FACTOR;
+            p.a *= Math.pow(FADE_FACTOR, frameScale);
         }
         return true;
     }

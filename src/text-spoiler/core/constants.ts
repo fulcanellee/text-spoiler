@@ -10,7 +10,6 @@ export const SAMPLING_GAP = 4;
 export const ASSEMBLE_SPEED = 3;
 
 export const MAX_DEVICE_PIXEL_RATIO = 2;
-export const MIN_STAGE_HEIGHT = 40;
 
 export const RESIZE_DEBOUNCE_MS = 150;
 export const RESIZE_TOLERANCE = 0.5;
@@ -31,6 +30,9 @@ export const HIDE_SCATTER_DISTANCE = 14;
 export const REVEAL_SETTLED_RATIO = 0.55;
 export const FADE_FACTOR = 0.93;
 export const ALPHA_EPSILON = 0.01;
+
+export const FRAME_DURATION_MS = 1000 / 60;
+export const MAX_FRAME_SCALE = 4;
 
 export const LINE_HEIGHT_FALLBACK_RATIO = 1.12;
 export const ASCENT_FALLBACK_RATIO = 0.4;
