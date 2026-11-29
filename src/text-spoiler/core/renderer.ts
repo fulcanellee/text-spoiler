@@ -1,5 +1,10 @@
 import type { Particle } from "../types";
-import { ALPHA_EPSILON, INK_RGB } from "./constants";
+import {
+    ALPHA_EPSILON,
+    FRAME_DURATION_MS,
+    INK_RGB,
+    MAX_FRAME_SCALE,
+} from "./constants";
 
 const COLOR_SENTINEL = "#010203";
 
@@ -59,17 +64,31 @@ export interface RenderLoop {
     stop(): void;
 }
 
-export const createRenderLoop = (onFrame: () => boolean): RenderLoop => {
+export const createRenderLoop = (
+    onFrame: (frameScale: number) => boolean,
+): RenderLoop => {
     let raf: number | null = null;
+    let lastTimestamp: number | null = null;
 
-    const tick = (): void => {
-        const keepRunning = onFrame();
+    const tick = (timestamp: number): void => {
+        let frameScale = 1;
+        if (lastTimestamp !== null) {
+            const dt = timestamp - lastTimestamp;
+            frameScale = Math.min(
+                Math.max(dt / FRAME_DURATION_MS, 0),
+                MAX_FRAME_SCALE,
+            );
+        }
+        lastTimestamp = timestamp;
+
+        const keepRunning = onFrame(frameScale);
         raf = keepRunning ? requestAnimationFrame(tick) : null;
     };
 
     return {
         start() {
             if (raf === null) {
+                lastTimestamp = null;
                 raf = requestAnimationFrame(tick);
             }
         },
@@ -77,6 +96,7 @@ export const createRenderLoop = (onFrame: () => boolean): RenderLoop => {
             if (raf !== null) {
                 cancelAnimationFrame(raf);
                 raf = null;
+                lastTimestamp = null;
             }
         },
     };
