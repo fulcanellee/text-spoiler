@@ -1,4 +1,4 @@
-import { FC, useEffect, useMemo, useRef, useState } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 import type { TextSpoilerProps } from "./types";
 import { createSpoilerEngine } from "./core/engine";
 import type { SpoilerEngine } from "./core/engine";
@@ -19,12 +19,7 @@ export const TextSpoiler: FC<TextSpoilerProps> = (props) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const engineRef = useRef<SpoilerEngine | null>(null);
 
-    const reducedMotion = useMemo(
-        () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-        [],
-    );
-    const [engineSettled, setEngineSettled] = useState(revealed);
-    const settled = reducedMotion ? revealed : engineSettled;
+    const [settled, setSettled] = useState(revealed);
 
     const revealedRef = useRef(revealed);
     const onRevealedRef = useRef(onRevealed);
@@ -45,7 +40,7 @@ export const TextSpoiler: FC<TextSpoilerProps> = (props) => {
         const textEl = textRef.current;
         const canvas = canvasRef.current;
 
-        if (!stage || !textEl || !canvas || reducedMotion) {
+        if (!stage || !textEl || !canvas) {
             return;
         }
 
@@ -53,8 +48,8 @@ export const TextSpoiler: FC<TextSpoilerProps> = (props) => {
             text,
             color,
             revealed: revealedRef.current,
-            onReveal: () => setEngineSettled(true),
-            onConceal: () => setEngineSettled(false),
+            onReveal: () => setSettled(true),
+            onConceal: () => setSettled(false),
             onRevealed: () => onRevealedRef.current?.(),
             onHidden: () => onHiddenRef.current?.(),
         });
@@ -64,7 +59,7 @@ export const TextSpoiler: FC<TextSpoilerProps> = (props) => {
             engine.destroy();
             engineRef.current = null;
         };
-    }, [color, text, reducedMotion]);
+    }, [color, text]);
 
     return (
         <div
