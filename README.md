@@ -51,8 +51,6 @@ import "text-spoiler/styles.css";
 | `onRevealed` | `() => void` | —         | Called when the reveal animation settles           |
 | `onHidden`   | `() => void` | —         | Called when the conceal animation settles          |
 
-When the user prefers reduced motion (`prefers-reduced-motion: reduce`), the animation is skipped and the text is shown or hidden instantly.
-
 ## Demo
 
 The repository contains a demo app:
