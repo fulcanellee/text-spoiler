@@ -6,10 +6,6 @@
 }
 
 .text {
-    font-weight: 700;
-    font-size: clamp(28px, 6vw, 64px);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
     text-align: center;
     user-select: none;
     opacity: 0;

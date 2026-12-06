@@ -41,6 +41,14 @@ The component imports its own stylesheet. It is a CSS module, so class names are
 import "text-spoiler/styles.css";
 ```
 
+The component ships no font styles of its own: it inherits `font-family`, `font-size`, `font-weight`, `line-height` and `letter-spacing` from the surrounding context, and the particle effect samples whatever the computed styles are. Style it from your own CSS, e.g. by wrapping it:
+
+```tsx
+<div style={{ fontSize: 48, fontWeight: 700 }}>
+    <TextSpoiler in={revealed}>The secret is hidden in the dots</TextSpoiler>
+</div>
+```
+
 ## Props
 
 | Prop         | Type         | Default   | Description                                        |
