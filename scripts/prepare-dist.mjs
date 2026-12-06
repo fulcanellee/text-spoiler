@@ -1,16 +1,41 @@
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+    copyFileSync,
+    mkdirSync,
+    readdirSync,
+    rmSync,
+    writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { build } from "esbuild";
 
 if (process.argv[2] === "clean") {
     rmSync("dist", { recursive: true, force: true });
     process.exit(0);
 }
 
-for (const dir of ["dist/esm", "dist/cjs"]) {
+const listJsFiles = (dir) =>
+    readdirSync(dir, { recursive: true })
+        .filter((file) => file.endsWith(".js"))
+        .map((file) => join(dir, file));
+
+for (const [dir, format] of [
+    ["dist/esm", "esm"],
+    ["dist/cjs", "cjs"],
+]) {
     mkdirSync(dir, { recursive: true });
     copyFileSync(
         "src/text-spoiler/text-spoiler.module.css",
         `${dir}/text-spoiler.module.css`,
     );
+    await build({
+        entryPoints: listJsFiles(dir),
+        outdir: dir,
+        outbase: dir,
+        allowOverwrite: true,
+        format,
+        target: "es2018",
+        minify: true,
+    });
 }
 
 writeFileSync(
