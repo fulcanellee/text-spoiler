@@ -3,6 +3,10 @@ name: Bundle Size
 on:
     pull_request:
 
+permissions:
+    contents: read
+    pull-requests: write
+
 jobs:
     size:
         runs-on: ubuntu-latest
