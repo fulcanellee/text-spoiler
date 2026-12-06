@@ -1,6 +1,6 @@
 {
     "name": "text-spoiler",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "description": "Zero-dependency React component that conceals text behind animated particles and reveals it like a spoiler",
     "keywords": [
         "react",
@@ -68,6 +68,7 @@
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "antd": "^6.7.2",
+        "esbuild": "^0.28.2",
         "eslint-config-prettier": "^10.1.9",
         "gh-pages": "^6.3.0",
         "prettier": "3.10.1",
