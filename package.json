@@ -1,6 +1,6 @@
 {
     "name": "text-spoiler",
-    "version": "0.2.3",
+    "version": "0.2.4",
     "description": "Zero-dependency React component that conceals text behind animated particles and reveals it like a spoiler",
     "keywords": [
         "react",

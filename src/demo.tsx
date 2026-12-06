@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ColorPicker } from "antd";
 import styles from "./demo.module.css";
-import { TextSpoiler } from "./text-spoiler/text-spoiler";
+import { TextSpoiler } from "./text-spoiler";
 import { DEFAULT_PARTICLE_COLOR } from "./text-spoiler/core/constants";
 
 function Demo() {
@@ -11,7 +11,10 @@ function Demo() {
     return (
         <div className={styles.root}>
             <header className={styles.header}>
-                <div onClick={() => setRevealed((v) => !v)}>
+                <div
+                    className={styles.spoiler}
+                    onClick={() => setRevealed((v) => !v)}
+                >
                     <TextSpoiler in={revealed} color={color}>
                         The secret is hidden in the dots
                     </TextSpoiler>

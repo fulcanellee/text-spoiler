@@ -13,6 +13,13 @@
   color: white;
 }
 
+.spoiler {
+  font-weight: 700;
+  font-size: clamp(28px, 6vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
 .controls {
   margin-top: 56px;
   display: flex;
