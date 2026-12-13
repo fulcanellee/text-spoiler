@@ -1,9 +1,15 @@
-import type { FontSpec, Particle, Point } from "../types";
+import type { FontSpec, Particle, Point, TextSpoilerSpeed } from "../types";
 import {
     ALPHA_EPSILON,
     ASSEMBLE_SPEED,
+    CROSSFADE_BASE_DURATION_MS,
+    FRAME_DURATION_MS,
     LINE_HEIGHT_FALLBACK_RATIO,
+    MAX_CROSSFADE_DURATION_MS,
     MAX_DEVICE_PIXEL_RATIO,
+    MAX_SPEED_MULTIPLIER,
+    MIN_CROSSFADE_DURATION_MS,
+    MIN_SPEED_MULTIPLIER,
     RESIZE_DEBOUNCE_MS,
     RESIZE_TOLERANCE,
     REVEAL_SETTLED_RATIO,
@@ -25,9 +31,37 @@ import {
 } from "./renderer";
 import { sampleTextTargets } from "./textSampler";
 
+const clampSpeed = (speed: number): number =>
+    Math.min(MAX_SPEED_MULTIPLIER, Math.max(MIN_SPEED_MULTIPLIER, speed));
+
+export const getCrossfadeDuration = (speed: number): number => {
+    const duration = CROSSFADE_BASE_DURATION_MS / clampSpeed(speed);
+    return Math.min(
+        MAX_CROSSFADE_DURATION_MS,
+        Math.max(MIN_CROSSFADE_DURATION_MS, duration),
+    );
+};
+
+const getRevealDeadline = (particles: Particle[]): number => {
+    const arrivalTimes = particles
+        .map(
+            (p) =>
+                (Math.hypot(p.tx - p.x, p.ty - p.y) /
+                    (ASSEMBLE_SPEED * p.pace)) *
+                FRAME_DURATION_MS,
+        )
+        .sort((a, b) => a - b);
+
+    return (
+        arrivalTimes[Math.floor(particles.length * REVEAL_SETTLED_RATIO)] ??
+        Infinity
+    );
+};
+
 export interface SpoilerEngineOptions {
     text: string;
     color: string;
+    speed: TextSpoilerSpeed;
     revealed: boolean;
     onReveal(): void;
     onConceal(): void;
@@ -37,6 +71,7 @@ export interface SpoilerEngineOptions {
 
 export interface SpoilerEngine {
     setRevealed(revealed: boolean): void;
+    setSpeed(speed: TextSpoilerSpeed): void;
     destroy(): void;
 }
 
@@ -47,6 +82,7 @@ export const createSpoilerEngine = (
     {
         text,
         color,
+        speed,
         revealed,
         onReveal,
         onConceal,
@@ -56,6 +92,9 @@ export const createSpoilerEngine = (
 ): SpoilerEngine => {
     let cancelled = false;
     let desiredRevealed = revealed;
+    let driftSpeed = clampSpeed(speed.drift);
+    let assemblySpeed = clampSpeed(speed.assembly);
+    let crossfadeDuration = getCrossfadeDuration(speed.assembly);
     let inner: ((nextRevealed: boolean) => void) | null = null;
     const cleanups: Array<() => void> = [];
     const ink = resolveColorChannels(color);
@@ -89,6 +128,8 @@ export const createSpoilerEngine = (
         let particles: Particle[] = [];
 
         const machine = createSpoilerStateMachine();
+        let assemblyElapsedMs = 0;
+        let revealDeadlineMs = Infinity;
 
         const applyEffects = (effects: SpoilerEffect[]): boolean => {
             let stopLoop = false;
@@ -96,6 +137,8 @@ export const createSpoilerEngine = (
                 switch (effect) {
                     case "assign-targets":
                         assignTargets(particles, targets);
+                        assemblyElapsedMs = 0;
+                        revealDeadlineMs = getRevealDeadline(particles);
                         break;
                     case "scatter":
                         scatterParticles(particles);
@@ -127,27 +170,35 @@ export const createSpoilerEngine = (
             let settledCount = 0;
             const assembling = machine.getState() === "assembling";
 
+            if (assembling && !machine.isRevealStarted()) {
+                assemblyElapsedMs += frameScale * FRAME_DURATION_MS;
+            }
+
             for (const p of particles) {
                 if (assembling) {
                     if (
                         seekTarget(
                             p,
-                            ASSEMBLE_SPEED,
+                            ASSEMBLE_SPEED * assemblySpeed,
                             machine.isRevealStarted(),
                             frameScale,
+                            crossfadeDuration,
                         )
                     ) {
                         settledCount++;
                     }
                 } else {
-                    driftParticle(p, W, H, frameScale);
+                    driftParticle(p, W, H, frameScale, driftSpeed);
                 }
             }
 
             renderFrame(ctx, particles, W, H, ink);
 
             if (assembling) {
-                if (settledCount > particles.length * REVEAL_SETTLED_RATIO) {
+                if (
+                    settledCount > particles.length * REVEAL_SETTLED_RATIO ||
+                    assemblyElapsedMs >= revealDeadlineMs
+                ) {
                     applyEffects(machine.send({ type: "reveal-threshold" }));
                 }
 
@@ -247,6 +298,11 @@ export const createSpoilerEngine = (
         setRevealed(nextRevealed: boolean) {
             desiredRevealed = nextRevealed;
             inner?.(nextRevealed);
+        },
+        setSpeed(nextSpeed: TextSpoilerSpeed) {
+            driftSpeed = clampSpeed(nextSpeed.drift);
+            assemblySpeed = clampSpeed(nextSpeed.assembly);
+            crossfadeDuration = getCrossfadeDuration(nextSpeed.assembly);
         },
         destroy() {
             cancelled = true;

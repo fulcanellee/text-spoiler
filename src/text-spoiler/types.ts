@@ -1,6 +1,12 @@
+export interface TextSpoilerSpeed {
+    drift: number;
+    assembly: number;
+}
+
 export interface TextSpoilerProps {
     in: boolean;
     color?: string;
+    speed?: TextSpoilerSpeed;
     children: string;
     onRevealed?(): void;
     onHidden?(): void;
