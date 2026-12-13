@@ -27,7 +27,11 @@ export function Secret() {
 
     return (
         <div onClick={() => setRevealed((v) => !v)}>
-            <TextSpoiler in={revealed} color="#8b5cf6">
+            <TextSpoiler
+                in={revealed}
+                color="#8b5cf6"
+                speed={{ drift: 1, assembly: 1 }}
+            >
                 The secret is hidden in the dots
             </TextSpoiler>
         </div>
@@ -51,13 +55,30 @@ The component ships no font styles of its own: it inherits `font-family`, `font-
 
 ## Props
 
-| Prop         | Type         | Default   | Description                                        |
-| ------------ | ------------ | --------- | -------------------------------------------------- |
-| `in`         | `boolean`    | —         | `true` assembles the text, `false` scatters it back into particles |
-| `color`      | `string`     | `#b8e0d8` | Particle and text color (any CSS color)            |
-| `children`   | `string`     | —         | Plain text to conceal/reveal                       |
-| `onRevealed` | `() => void` | —         | Called when the reveal animation settles           |
-| `onHidden`   | `() => void` | —         | Called when the conceal animation settles          |
+| Prop         | Type               | Default                       | Description                                                              |
+| ------------ | ------------------ | ----------------------------- | ------------------------------------------------------------------------ |
+| `in`         | `boolean`          | —                             | `true` assembles the text, `false` scatters it back into particles       |
+| `color`      | `string`           | `#b8e0d8`                     | Particle and text color (any CSS color)                                  |
+| `speed`      | `TextSpoilerSpeed` | `{ drift: 1, assembly: 1 }`   | Independent particle speed multipliers; each is clamped to `0.1–3`       |
+| `children`   | `string`           | —                             | Plain text to conceal/reveal                                             |
+| `onRevealed` | `() => void`       | —                             | Called when the reveal animation settles                                 |
+| `onHidden`   | `() => void`       | —                             | Called when the conceal animation settles                                |
+
+Both speed fields are required when `speed` is provided:
+
+```ts
+interface TextSpoilerSpeed {
+    drift: number;
+    assembly: number;
+}
+```
+
+- `drift` controls only the movement of concealed particles.
+- `assembly` controls particle assembly, reveal timing and the text/particle crossfade.
+
+The crossfade has a base duration of `700ms`, divided by `speed.assembly` and clamped to `250–1200ms`.
+
+Text normally starts appearing after 55% of the particles reach their targets. At reduced assembly speeds, it starts when the calculated time for reaching that threshold at normal assembly speed (`assembly: 1`) has elapsed instead.
 
 ## Demo
 

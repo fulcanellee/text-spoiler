@@ -1,7 +1,8 @@
 import type { Particle, Point } from "../types";
 import {
+    ALPHA_EPSILON,
     DRIFT_ANGLE_JITTER,
-    FADE_FACTOR,
+    FRAME_DURATION_MS,
     HIDE_SCATTER_DISTANCE,
     PARTICLE_ALPHA_MIN,
     PARTICLE_ALPHA_RANGE,
@@ -35,17 +36,20 @@ export const createParticles = (
     count: number,
     width: number,
     height: number,
-): Particle[] => Array.from({ length: count }, () => createParticle(width, height));
+): Particle[] =>
+    Array.from({ length: count }, () => createParticle(width, height));
 
 export const driftParticle = (
     p: Particle,
     width: number,
     height: number,
     frameScale: number,
+    speed = 1,
 ): void => {
-    p.angle += (Math.random() - 0.5) * DRIFT_ANGLE_JITTER * Math.sqrt(frameScale);
-    p.x += Math.cos(p.angle) * p.speed * frameScale;
-    p.y += Math.sin(p.angle) * p.speed * frameScale;
+    p.angle +=
+        (Math.random() - 0.5) * DRIFT_ANGLE_JITTER * Math.sqrt(frameScale);
+    p.x += Math.cos(p.angle) * p.speed * speed * frameScale;
+    p.y += Math.sin(p.angle) * p.speed * speed * frameScale;
 
     if (p.x < 0) {
         p.x = 0;
@@ -69,18 +73,23 @@ export const seekTarget = (
     speed: number,
     fading: boolean,
     frameScale: number,
+    fadeDurationMs: number,
 ): boolean => {
     const dx = p.tx - p.x;
     const dy = p.ty - p.y;
     const dist = Math.hypot(dx, dy);
     const step = speed * p.pace * frameScale;
 
+    if (fading) {
+        p.a *= Math.pow(
+            ALPHA_EPSILON / p.baseA,
+            (frameScale * FRAME_DURATION_MS) / fadeDurationMs,
+        );
+    }
+
     if (dist <= step) {
         p.x = p.tx;
         p.y = p.ty;
-        if (fading) {
-            p.a *= Math.pow(FADE_FACTOR, frameScale);
-        }
         return true;
     }
 

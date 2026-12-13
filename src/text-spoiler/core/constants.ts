@@ -5,6 +5,9 @@ export const ALPHA_THRESHOLD = 128;
 
 export const INK_RGB = "184, 224, 216";
 export const DEFAULT_PARTICLE_COLOR = "#b8e0d8";
+export const DEFAULT_PARTICLE_SPEED = 1;
+export const MIN_SPEED_MULTIPLIER = 0.1;
+export const MAX_SPEED_MULTIPLIER = 3;
 
 export const SAMPLING_GAP = 4;
 export const ASSEMBLE_SPEED = 3;
@@ -28,7 +31,9 @@ export const TARGET_JITTER = 1.5;
 export const HIDE_SCATTER_DISTANCE = 14;
 
 export const REVEAL_SETTLED_RATIO = 0.55;
-export const FADE_FACTOR = 0.93;
+export const CROSSFADE_BASE_DURATION_MS = 700;
+export const MIN_CROSSFADE_DURATION_MS = 250;
+export const MAX_CROSSFADE_DURATION_MS = 1200;
 export const ALPHA_EPSILON = 0.01;
 
 export const FRAME_DURATION_MS = 1000 / 60;
